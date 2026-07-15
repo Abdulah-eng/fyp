@@ -1,0 +1,76 @@
+; ============================================================================
+; proxy.def - Module Definition File for COM Proxy DLL
+; ============================================================================
+; 
+; Educational purpose: Understanding COM hijacking, DLL proxying,
+; and Windows persistence mechanisms for security research.
+;
+; [WARNING] Use only in authorized environments for legitimate
+; security auditing, penetration testing, or educational purposes.
+; Unauthorized use may violate computer crime laws.
+;
+; This file demonstrates Method A for export forwarding:
+;   EXPLICIT_FORWARD syntax forwards exports directly to the legitimate DLL
+;
+; Usage with MSVC: cl /LD proxy.c proxy.def user32.lib shell32.lib
+; Usage with MinGW: gcc -shared -o proxy.dll proxy.c proxy.def -luser32 -lshell32
+;
+; Note: Replace "ole32.dll" with your target legitimate DLL name
+; ============================================================================
+
+LIBRARY proxy
+DESCRIPTION "COM Proxy DLL - Educational Research Tool"
+EXPORTS
+
+; ============================================================================
+; Standard COM/DLL Exports with Explicit Forwarding (Method A)
+; Format: ExportName = TargetDLL.ExportName [@ordinal] [NONAME]
+; ============================================================================
+
+; Core COM exports - forward to ole32.dll (or your target DLL)
+DllCanUnloadNow         = ole32.DllCanUnloadNow         @1 NONAME
+DllGetClassObject       = ole32.DllGetClassObject       @2 NONAME
+DllRegisterServer       = ole32.DllRegisterServer       @3 NONAME
+DllUnregisterServer     = ole32.DllUnregisterServer     @4 NONAME
+
+; Optional exports - uncomment if needed by your target COM interface
+; DllInstall            = ole32.DllInstall              @5 NONAME
+; DllGetActivationFactory = ole32.DllGetActivationFactory @6 NONAME
+
+; ============================================================================
+; Alternative: Forward to different DLLs
+; Uncomment and modify based on your target COM class
+; ============================================================================
+
+; For Shell-related COM classes:
+; DllCanUnloadNow         = shell32.DllCanUnloadNow     @1 NONAME
+; DllGetClassObject       = shell32.DllGetClassObject   @2 NONAME
+
+; For OLE automation:
+; DllCanUnloadNow         = oleaut32.DllCanUnloadNow    @1 NONAME
+; DllGetClassObject       = oleaut32.DllGetClassObject  @2 NONAME
+
+; For URL moniker services:
+; DllCanUnloadNow         = urlmon.DllCanUnloadNow      @1 NONAME
+; DllGetClassObject       = urlmon.DllGetClassObject    @2 NONAME
+
+; ============================================================================
+; Custom Exports (if your target DLL has additional exports)
+; Add any exports that the original DLL provides
+; ============================================================================
+
+; Example custom export (replace with actual exports from your target DLL):
+; CustomFunction          = targetdll.CustomFunction      @10 NONAME
+
+; ============================================================================
+; Notes on Export Forwarding:
+; 
+; 1. The = syntax creates a forwarder stub that redirects to the target DLL
+; 2. The target DLL name should NOT include .dll extension
+; 3. Ordinals (@N) are optional but can improve load performance
+; 4. NONAME keyword omits the export name from the export table
+; 5. All forwarded exports must match the signature of the original
+;
+; If the target DLL is not found at runtime, forwarded calls will fail
+; with ERROR_PROC_NOT_FOUND (127).
+; ============================================================================
